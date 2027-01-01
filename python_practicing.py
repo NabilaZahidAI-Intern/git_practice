@@ -4,19 +4,18 @@
 # ============================================================
 
 # Import NumPy for mathematical calculations
-import numpy as np # type: ignore
+import numpy as np 
 
 # Import Pandas for creating and analyzing student data
-import pandas as pd # type: ignore
+import pandas as pd 
 
 # Import Matplotlib for creating graphs
-import matplotlib.pyplot as plt # type: ignore
+import matplotlib.pyplot as plt 
 
 
 # ============================================================
 # STEP 1: COLLECT STUDENT INFORMATION
 # ============================================================
-555555
 # Create an empty list to store all student records
 students = []
 
