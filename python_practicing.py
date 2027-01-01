@@ -1,262 +1,359 @@
 
-# ==========================================
-# STUDENT PERFORMANCE ANALYSIS SYSTEM
-# ==========================================
+# ============================================================
+#          STUDENT PERFORMANCE ANALYSIS SYSTEM
+# ============================================================
 
-# Import NumPy for calculations
-import numpy as np
+# Import NumPy for mathematical calculations
+import numpy as np # type: ignore
 
-# Import Pandas to create a table (DataFrame)
-import pandas as pd
+# Import Pandas for creating and analyzing student data
+import pandas as pd # type: ignore
 
-# Import Matplotlib to create graphs
-import matplotlib.pyplot as plt
+# Import Matplotlib for creating graphs
+import matplotlib.pyplot as plt # type: ignore
 
 
-# ==========================================
-# STEP 1: TAKE STUDENT INFORMATION
-# ==========================================
+# ============================================================
+# STEP 1: COLLECT STUDENT INFORMATION
+# ============================================================
 
-# Ask user how many students they want to enter
+# Create an empty list to store all student records
+students = []
+
+# Ask the user how many students they want to enter
 total_students = int(input("How many students do you want to enter? "))
 
-# Create empty lists to store student information
-student_ids = []
-names = []
-ages = []
-math_marks = []
-english_marks = []
-science_marks = []
-
-
-# Use for loop to take information of every student
+# Use a for loop to collect information for each student
 for i in range(total_students):
 
-    # Show student number (i + 1 because i starts from 0)
-    print("\nEnter information for Student", i + 1)
+    # Display the student number
+    print(f"\nEnter information for Student {i + 1}")
 
-    # Generate student ID automatically
-    student_ids.append(i + 1)
-
-    # Take student name from user
+    # Take basic information from the user
     name = input("Enter student name: ")
-    names.append(name)
-
-    # Take student age from user
     age = int(input("Enter student age: "))
-    ages.append(age)
 
-    # Take Math marks from user
+    # Take marks of three subjects
     math = int(input("Enter Math marks: "))
-    math_marks.append(math)
-
-    # Take English marks from user
     english = int(input("Enter English marks: "))
-    english_marks.append(english)
-
-    # Take Science marks from user
     science = int(input("Enter Science marks: "))
-    science_marks.append(science)
+
+    # Store one student's information in a dictionary
+    student = {
+        "Student_ID": i + 1,
+        "Name": name,
+        "Age": age,
+        "Math": math,
+        "English": english,
+        "Science": science
+    }
+
+    # Add the student's dictionary to the students list
+    students.append(student)
 
 
-# ==========================================
-# STEP 2: CREATE DATAFRAME
-# ==========================================
+# ============================================================
+# STEP 2: CREATE AND ANALYZE DATAFRAME
+# ============================================================
 
-# Create a dictionary to store all student information
-data = {
-    "Student_ID": student_ids,
-    "Name": names,
-    "Age": ages,
-    "Math": math_marks,
-    "English": english_marks,
-    "Science": science_marks
-}
+# Convert the students list into a Pandas DataFrame
+# A DataFrame stores data in rows and columns like a table
+df = pd.DataFrame(students)
 
-# Convert dictionary into a Pandas DataFrame (table)
-df = pd.DataFrame(data)
+# Use NumPy to calculate the total marks of each student
+df["Total"] = np.sum(
+    df[["Math", "English", "Science"]].values, axis=1
+)
 
-# Calculate total marks of every student
-df["Total"] = df["Math"] + df["English"] + df["Science"]
+# Use NumPy to calculate the average marks of each student
+df["Average"] = np.mean(
+    df[["Math", "English", "Science"]].values, axis=1
+).round(2)
 
-# Calculate average marks of every student
-df["Average"] = df["Total"] / 3
-
-# Give Pass or Fail result using NumPy
-# Average 50 or above means Pass
-df["Result"] = np.where(df["Average"] >= 50, "Pass", "Fail")
+# Use np.where to assign Pass or Fail based on average marks
+# Average of 50 or above means Pass; below 50 means Fail
+df["Result"] = np.where(
+    df["Average"] >= 50, "Pass", "Fail"
+)
 
 
-# ==========================================
-# STEP 3: DISPLAY STUDENT DATA
-# ==========================================
+# ============================================================
+# STEP 3: DISPLAY ALL STUDENT RECORDS
+# ============================================================
 
-# Function to display all student records
-def display_data():
+# Define a function to display complete student information
+def display_students():
 
-    # Print the complete DataFrame
-    print("\nAll Student Records:")
+    # Print a heading for student records
+    print("\n" + "=" * 65)
+    print("                 STUDENT RECORDS")
+    print("=" * 65)
+
+    # Display the complete DataFrame without row index
     print(df.to_string(index=False))
 
 
-# ==========================================
-# STEP 4: DATASET INFORMATION
-# ==========================================
+# ============================================================
+# STEP 4: DISPLAY DATASET INFORMATION
+# ============================================================
 
-# Function to show dataset information
-def dataset_info():
+# Define a function to display basic information about the dataset
+def dataset_information():
 
-    # Show number of rows and columns
-    print("\nDataset Shape:")
-    print(df.shape)
+    # Print the section heading
+    print("\n" + "=" * 65)
+    print("                DATASET INFORMATION")
+    print("=" * 65)
 
-    # Show column names and data types
-    print("\nDataset Information:")
-    df.info()
+    # Display the total number of students (rows)
+    print(f"Total Students       : {df.shape[0]}")
 
-    # Show average, minimum, maximum and other statistics
-    print("\nDataset Statistics:")
-    print(df.describe())
+    # Display the total number of columns
+    print(f"Total Columns        : {df.shape[1]}")
+
+    # Count all missing values in the DataFrame
+    print(f"Missing Values       : {df.isnull().sum().sum()}")
+
+    # Calculate and display the class average
+    print(f"Average Class Marks  : {df['Average'].mean():.2f}")
+
+    # Find and display the highest student average
+    print(f"Highest Average      : {df['Average'].max():.2f}")
+
+    # Find and display the lowest student average
+    print(f"Lowest Average       : {df['Average'].min():.2f}")
+
+    # Display all column names using a for loop
+    print("\nColumn Names:")
+
+    for column in df.columns:
+        print(f"- {column}")
 
 
-# ==========================================
-# STEP 5: SUBJECT AVERAGES
-# ==========================================
+# ============================================================
+# STEP 5: CALCULATE SUBJECT AVERAGES
+# ============================================================
 
-# Function to calculate average marks of subjects
+# Define a function to calculate average marks in each subject
 def subject_averages():
 
-    # Calculate average marks of each subject
-    averages = df[["Math", "English", "Science"]].mean()
+    # Print the section heading
+    print("\n" + "=" * 65)
+    print("                 SUBJECT AVERAGES")
+    print("=" * 65)
 
-    # Display subject averages
-    print("\nSubject Averages:")
-    print(averages)
+    # Store subject names in a list
+    subjects = ["Math", "English", "Science"]
 
-    # Use for loop to print each subject average
-    for subject, average in averages.items():
+    # Use a for loop to calculate the average of each subject
+    for subject in subjects:
 
-        # Print subject name and average marks
-        print(subject, "Average:", round(average, 2))
+        # Calculate the average marks using Pandas mean()
+        average = df[subject].mean()
+
+        # Display the subject name and its average
+        print(f"{subject:<15}: {average:.2f}")
 
 
-# ==========================================
-# STEP 6: TOP STUDENTS
-# ==========================================
+# ============================================================
+# STEP 6: DISPLAY TOP STUDENTS
+# ============================================================
 
-# Function to find students with highest total marks
+# Define a function to find students with the highest averages
 def top_students():
 
-    # Select up to 10 students with highest total marks
-    top = df.nlargest(10, "Total")
+    # Print the section heading
+    print("\n" + "=" * 65)
+    print("                   TOP STUDENTS")
+    print("=" * 65)
 
-    # Display their names and marks
-    print("\nTop Students:")
-    print(top[["Name", "Total", "Average"]])
+    # Sort students according to average marks in descending order
+    # head(5) displays the first five students
+    top = df.sort_values(
+        by="Average", ascending=False
+    ).head(5)
+
+    # Display the top students with their results
+    print(
+        top[["Name", "Total", "Average", "Result"]]
+        .to_string(index=False)
+    )
 
 
-# ==========================================
-# STEP 7: SEARCH STUDENT
-# ==========================================
+# ============================================================
+# STEP 7: SEARCH FOR A STUDENT
+# ============================================================
 
-# Function to search a student by name
+# Define a function to search for a student by name
 def search_student():
 
-    # Ask user to enter a name
-    name = input("Enter student name: ")
+    # Print the section heading
+    print("\n" + "=" * 65)
+    print("                  SEARCH STUDENT")
+    print("=" * 65)
 
-    # Search for the entered name in DataFrame
-    result = df[df["Name"].str.lower() == name.lower()]
+    # Ask the user to enter the student's name
+    search_name = input("Enter student name: ")
 
-    # Check if student record exists
+    # Search for the student without considering uppercase/lowercase
+    result = df[
+        df["Name"].str.lower() == search_name.lower()
+    ]
+
+    # Check whether the student exists in the DataFrame
     if not result.empty:
 
-        # Display student information
+        # Display the student's complete record
         print("\nStudent Found:")
         print(result.to_string(index=False))
 
     else:
 
-        # Display message if student does not exist
-        print("\nStudent Not Found!")
+        # Display a message if the student does not exist
+        print("\nStudent not found!")
 
 
-# ==========================================
+# ============================================================
 # STEP 8: PASS AND FAIL ANALYSIS
-# ==========================================
+# ============================================================
 
-# Function to count Pass and Fail students
+# Define a function to analyze pass and fail students
 def result_analysis():
 
-    # Count students who passed and failed
-    results = df["Result"].value_counts()
+    # Print the section heading
+    print("\n" + "=" * 65)
+    print("                PASS AND FAIL ANALYSIS")
+    print("=" * 65)
 
-    # Display result counts
-    print("\nPass and Fail Students:")
-    print(results)
+    # Count the students who passed
+    passed = (df["Result"] == "Pass").sum()
+
+    # Count the students who failed
+    failed = (df["Result"] == "Fail").sum()
+
+    # Display total, passed and failed students
+    print(f"Total Students : {len(df)}")
+    print(f"Passed         : {passed}")
+    print(f"Failed         : {failed}")
+
+    # Compare passed and failed students using conditions
+    if passed > failed:
+        print("\nMost students passed!")
+
+    elif failed > passed:
+        print("\nMost students failed!")
+
+    else:
+        print("\nPass and fail numbers are equal.")
 
 
-# ==========================================
+# ============================================================
 # STEP 9: HIGHEST AND LOWEST MARKS
-# ==========================================
+# ============================================================
 
-# Function to find highest and lowest total marks
+# Define a function to find the highest and lowest marks
 def marks_analysis():
 
-    # Find highest total marks
-    highest = df["Total"].max()
+    # Print the section heading
+    print("\n" + "=" * 65)
+    print("              HIGHEST AND LOWEST MARKS")
+    print("=" * 65)
 
-    # Find lowest total marks
-    lowest = df["Total"].min()
+    # Store all subject names in a list
+    subjects = ["Math", "English", "Science"]
 
-    # Display both values
-    print("\nHighest Marks:", highest)
-    print("Lowest Marks:", lowest)
+    # Use a for loop to analyze each subject
+    for subject in subjects:
+
+        # Find the highest marks in the current subject
+        highest = df[subject].max()
+
+        # Find the lowest marks in the current subject
+        lowest = df[subject].min()
+
+        # Find the name of the student with the highest marks
+        highest_student = df.loc[
+            df[subject].idxmax(), "Name"
+        ]
+
+        # Find the name of the student with the lowest marks
+        lowest_student = df.loc[
+            df[subject].idxmin(), "Name"
+        ]
+
+        # Display the highest and lowest marks with student names
+        print(f"\n{subject}:")
+        print(f"Highest: {highest} ({highest_student})")
+        print(f"Lowest : {lowest} ({lowest_student})")
 
 
-# ==========================================
-# STEP 10: CREATE GRAPHS
-# ==========================================
+# ============================================================
+# STEP 10: DISPLAY GRAPHS
+# ============================================================
 
-# Function to show student performance graphs
+# Define a function to visualize student performance
 def show_graphs():
 
-    # Calculate average marks of all subjects
-    averages = df[["Math", "English", "Science"]].mean()
+    # Store subject names in a list
+    subjects = ["Math", "English", "Science"]
 
-    # Create a bar chart
-    averages.plot(kind="bar", title="Subject Average Marks")
+    # Calculate the average marks of each subject
+    averages = [df[subject].mean() for subject in subjects]
 
-    # Add labels to the graph
+    # Create a figure with a suitable size
+    plt.figure(figsize=(12, 5))
+
+    # Create the first graph for subject averages
+    plt.subplot(1, 2, 1)
+
+    # Draw a bar chart showing average marks in each subject
+    plt.bar(subjects, averages)
+
+    # Add title and axis labels to the first graph
+    plt.title("Average Marks by Subject")
     plt.xlabel("Subjects")
     plt.ylabel("Average Marks")
 
-    # Display the bar chart
+    # Set the vertical axis from 0 to 100
+    plt.ylim(0, 100)
+
+    # Create the second graph for individual student performance
+    plt.subplot(1, 2, 2)
+
+    # Draw a bar chart showing each student's average marks
+    plt.bar(df["Name"], df["Average"])
+
+    # Add title and axis labels to the second graph
+    plt.title("Student Performance")
+    plt.xlabel("Students")
+    plt.ylabel("Average Marks")
+
+    # Set the vertical axis from 0 to 100
+    plt.ylim(0, 100)
+
+    # Rotate student names to make them easier to read
+    plt.xticks(rotation=30)
+
+    # Adjust spacing between both graphs
+    plt.tight_layout()
+
+    # Display the graphs
     plt.show()
 
-    # Count Pass and Fail students
-    results = df["Result"].value_counts()
 
-    # Create a pie chart
-    results.plot(kind="pie", autopct="%1.1f%%",
-                 title="Pass and Fail Students")
-
-    # Remove the extra y-axis label
-    plt.ylabel("")
-
-    # Display the pie chart
-    plt.show()
-
-
-# ==========================================
+# ============================================================
 # STEP 11: MAIN MENU
-# ==========================================
+# ============================================================
 
-# Use while loop to keep the menu running
+# Use a while loop to keep displaying the menu until the user exits
 while True:
 
-    # Display all menu options
-    print("\n===== STUDENT PERFORMANCE SYSTEM =====")
+    # Display the main menu heading
+    print("\n" + "=" * 65)
+    print("             STUDENT PERFORMANCE SYSTEM")
+    print("=" * 65)
+
+    # Display all available program options
     print("1. Display Student Data")
     print("2. Dataset Information")
     print("3. Subject Averages")
@@ -267,50 +364,39 @@ while True:
     print("8. Show Graphs")
     print("9. Exit")
 
-    # Take user's choice
-    choice = input("\nEnter your choice: ")
+    # Ask the user to select an option
+    choice = input("\nEnter your choice (1-9): ")
 
-    # Check if user selects option 1
+    # Call the relevant function according to the user's choice
     if choice == "1":
-        display_data()
+        display_students()
 
-    # Check if user selects option 2
     elif choice == "2":
-        dataset_info()
+        dataset_information()
 
-    # Check if user selects option 3
     elif choice == "3":
         subject_averages()
 
-    # Check if user selects option 4
     elif choice == "4":
         top_students()
 
-    # Check if user selects option 5
     elif choice == "5":
         search_student()
 
-    # Check if user selects option 6
     elif choice == "6":
         result_analysis()
 
-    # Check if user selects option 7
     elif choice == "7":
         marks_analysis()
 
-    # Check if user selects option 8
     elif choice == "8":
         show_graphs()
 
-    # Check if user selects option 9
+    # Stop the while loop when the user selects Exit
     elif choice == "9":
-
-        # Print exit message
-        print("Program Closed!")
-
-        # Stop the while loop
+        print("\nThank you for using Student Performance System!")
         break
 
-    # Run this part if user enters an invalid choice
+    # Handle an invalid menu choice
     else:
-        print("Invalid choice! Please try again.")
+        print("\nInvalid choice! Please enter a number between 1 and 9.")
