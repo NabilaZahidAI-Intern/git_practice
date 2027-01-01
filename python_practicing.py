@@ -16,7 +16,7 @@ import matplotlib.pyplot as plt # type: ignore
 # ============================================================
 # STEP 1: COLLECT STUDENT INFORMATION
 # ============================================================
-
+555555
 # Create an empty list to store all student records
 students = []
 
